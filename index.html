@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
+    integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+    integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"
+    integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
+    integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+    crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <div class="bar">
+    <h1>CONVERTER</h1>
+  </div>
+
+  <div class="hero">
+    <div class="dropdown">
+      <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" id="select">
+        select catogory <span class="caret"></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-dark">
+        <li><a href="#" onclick="categorySelector('Length')">Length</a></li>
+        <li><a href="#" onclick="categorySelector('Time')">Time</a></li>
+        <li><a href="#" onclick="categorySelector('Area')">Area</a></li>
+        <li><a href="#" onclick="categorySelector('Mass')">Mass</a></li>
+      </ul>
+    </div>
+
+    <div class="converter-box">
+      <div class="unit-box">
+        <input type="number" id="first-input" class="mt-5">
+        <div class="dropdown mt-5">
+          <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" id="first-list">
+            Select Unit <span class="caret"></span>
+          </button>
+          <ul class="dropdown-menu" id="select2"></ul>
+        </div>
+      </div>
+
+      <span class="equal-sign mb-5">=</span>
+
+      <div class="unit-box">
+        <input type="number" id="second-input" class="mt-5">
+        <div class="dropdown mt-5">
+          <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" id="second-list">
+            Select Unit <span class="caret"></span>
+          </button>
+          <ul class="dropdown-menu" id="selecct3"></ul>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary submit-btn" onclick="convert()">Convert</button>
+  </div>
+
+  <script>
+    const meter = 1;
+
+    const catogories = {
+      Length: [
+        { name: "kilometer", value: 1000 },
+        { name: "meter", value: 1 },
+        { name: "centimeter", value: 0.01 },
+        { name: "millimeter", value: 0.001 }
+      ],
+      Time: [
+        { name: "Hour", value: 60 },
+        { name: "minute", value: 1 },
+        { name: "second", value: 1 / 60 }
+      ],
+      Area: [
+        { name: "square kilometer", value: 1000000 },
+        { name: "square meter", value: 1 },
+        { name: "square centimeter", value: 0.0001 }
+      ],
+      Mass: [
+        { name: "Tonne", value: 1000 },
+        { name: "Quintel", value: 100 },
+        { name: "kilogram", value: 1 },
+        { name: "Gram", value: 0.001 },
+        { name: "Milligram", value: 0.000001 }
+      ]
+    };
+
+    let select = document.getElementById("select");
+    let select2 = document.getElementById("select2");
+    let selecct3 = document.getElementById("selecct3");
+
+    let firstInput = document.getElementById("first-input");
+    let secondInput = document.getElementById("second-input");
+    let leftDropdown = document.getElementById("first-list");
+    let rightDropdown = document.getElementById("second-list");
+
+    let currentCategory = null;
+    let FirstUnit = null;
+    let SecondUnit = null;
+
+    function categorySelector(value) {
+      select.innerText = value;
+      currentCategory = value;
+
+      select2.innerHTML = "";
+      selecct3.innerHTML = "";
+
+      catogories[value].forEach((unit) => {
+        let newList = document.createElement("li");
+        let a1 = document.createElement("a");
+        a1.innerText = unit.name;
+        a1.onclick = () => selectFirstUnit(unit);
+        newList.append(a1);
+        select2.append(newList);
+
+        let newList2 = document.createElement("li");
+        let a2 = document.createElement("a");
+        a2.innerText = unit.name;
+        a2.onclick = () => selectSecondUnit(unit);
+        newList2.append(a2);
+        selecct3.append(newList2);
+      });
+    }
+
+    function selectFirstUnit(unit) {
+      FirstUnit = unit;
+      leftDropdown.innerText = unit.name;
+    }
+
+    function selectSecondUnit(unit) {
+      SecondUnit = unit;
+      rightDropdown.innerText = unit.name;
+    }
+
+    function convert() {
+      const input = parseFloat(firstInput.value);
+      const defaultvalue = input * FirstUnit.value;
+      const result = defaultvalue / SecondUnit.value;
+      secondInput.value = result;
+    }
+  </script>
+</body>
+
+</html>
